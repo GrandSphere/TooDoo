@@ -174,12 +174,10 @@ private fun String.isUsefulSender(): Boolean =
     isNotBlank() && this !in ignoredPackages && !contains("chooser", ignoreCase = true)
 
 private fun launchedFromPackage(activity: Activity): String? {
+    // Public from API 34. Older releases only expose it as a hidden method, and
+    // reflecting that is rejected when the app targets API 35.
     if (Build.VERSION.SDK_INT >= 34) return activity.launchedFromPackage
-    return runCatching {
-        val method = Activity::class.java.getDeclaredMethod("getLaunchedFromPackage")
-        method.isAccessible = true
-        method.invoke(activity) as? String
-    }.getOrNull()
+    return null
 }
 
 private fun Activity.providerPackage(uri: Uri): String? {
